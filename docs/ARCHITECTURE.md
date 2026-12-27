@@ -646,6 +646,8 @@ The one function that talks to everything. Sequentially:
 6. `issueTournamentCode(seriesId, blue, red)` — `POST /series/{id}/game`. This is
    what mints the Riot tournament code (`shortcode`). **Not idempotent, and
    deliberately never retried** — a replayed request would issue a second code.
+   `newCode` is true only for a replacement; otherwise Dennys returns the code
+   already open for this game.
    It comes *after* the lookup deliberately: a code is a real Riot artifact, so
    anything that can fail cheaply fails first.
 7. On the first game only, `getDraftLinksMarkdown(...)` — `POST
@@ -742,7 +744,7 @@ response shapes in `src/dennysSchemas.ts`.
 | POST | `/series/{id}/refresh` | Re-ask Riot about one code | `SeriesWithGames` |
 | POST | `/series/{id}/results` | Record who won a game | `Game` |
 
-Bodies: `{ blueTeamId, redTeamId }` for the code, `{ winnerTeamId?, loserTeamId?,
+Bodies: `{ blueTeamId, redTeamId, newCode }` for the code, `{ winnerTeamId?, loserTeamId?,
 tournamentCodeId?, shortcode? }` for a result, `{ tournamentCodeId? | shortcode? }`
 for a refresh, `{ winnerTeamId?, loserTeamId? }` for a completion. **None of the
 writes are retried** — a replay would issue a second code, and a result naming no

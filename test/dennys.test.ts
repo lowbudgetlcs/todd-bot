@@ -171,7 +171,13 @@ describe('request construction', () => {
     expect(urlOf()).toBe(`${API_URL}/series/5/game`);
     expect(initOf().method).toBe('POST');
     expect(initOf().headers).toMatchObject({ Authorization: 'Bearer test-dennys-token' });
-    expect(bodyOf()).toEqual({ blueTeamId: 11, redTeamId: 22 });
+    expect(bodyOf()).toEqual({ blueTeamId: 11, redTeamId: 22, newCode: false });
+  });
+
+  it('asks for a new code when replacing a dead one', async () => {
+    fetchWithRetry.mockResolvedValue(ok(aCode(), 201));
+    await issueTournamentCode(5, BLUE, RED, true);
+    expect(bodyOf()).toMatchObject({ newCode: true });
   });
 });
 

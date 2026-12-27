@@ -671,7 +671,7 @@ export async function getTournamentCode({
 
   let code;
   try {
-    code = await issueTournamentCode(seriesId, team1Data!, team2Data!);
+    code = await issueTournamentCode(seriesId, team1Data!, team2Data!, replacement);
   } catch (error) {
     // Dennys caps codes per game since the last result. Never retried: the cap
     // lifts on a result being written, so another press cannot clear it.

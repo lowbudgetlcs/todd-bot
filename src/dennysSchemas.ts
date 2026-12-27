@@ -202,6 +202,8 @@ export type GameResult = z.infer<typeof gameResultSchema>;
 export type CreateGameRequest = {
   blueTeamId: number;
   redTeamId: number;
+  /** False returns the code already open for this game, if there is one. */
+  newCode: boolean;
 };
 
 /**

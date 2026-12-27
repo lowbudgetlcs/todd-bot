@@ -425,12 +425,18 @@ export function buildRecoveryRow(
   originalUserId: string,
   seriesData: SeriesData,
   retryable: boolean,
+  replacement = false,
 ): ActionRowBuilder<ButtonBuilder> {
   const row = new ActionRowBuilder<ButtonBuilder>();
   if (retryable) {
     row.addComponents(
       createButton(
-        createButtonData('generate_another_confirm', originalUserId, seriesData),
+        createButtonData(
+          // Retrying a replacement must stay one, or dennys hands back the dead code.
+          replacement ? 'regenerate_confirm' : 'generate_another_confirm',
+          originalUserId,
+          seriesData,
+        ),
         'Try again',
         ButtonStyle.Primary,
         '🔄',

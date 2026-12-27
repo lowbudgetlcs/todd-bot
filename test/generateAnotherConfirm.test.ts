@@ -130,6 +130,23 @@ describe('a mid-series regenerate that Riot refuses', () => {
     expect(labelsOf(threadSends[0])).toEqual(['Try again', 'Go play a custom game']);
   });
 
+  it.each(['regenerate_confirm', 'generate_another_confirm'])(
+    'retries a %s as the same kind of request',
+    async tag => {
+      getTournamentCode.mockResolvedValue({
+        error: 'Riot is not answering right now.',
+        riotUnavailable: true,
+        retryable: true,
+        seriesId: 756,
+      });
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await handleGenerateAnotherConfirm(makeInteraction([], tag) as any);
+
+      expect(tagsOf(threadSends[0])[0]).toBe(tag);
+    },
+  );
+
   it('still shows the clicking captain the ephemeral error', async () => {
     getTournamentCode.mockResolvedValue({
       error: 'Riot refused to create a code for this game. Playing a custom is the way forward.',

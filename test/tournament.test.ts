@@ -3,6 +3,7 @@ import { createButtonData, parseButtonData } from '../src/buttons/button.ts';
 import { SeriesData } from '../src/types/toddData.ts';
 import { CONTROL_MARKER } from '../src/seriesControl.ts';
 import { HttpError } from '../src/http.ts';
+import { issueTournamentCode } from '../src/dennys.ts';
 
 /**
  * tournament.ts owns the main flow, and the two things worth pinning are both
@@ -769,6 +770,12 @@ describe('the game number of a code issued mid-series', () => {
     const result = await issue(inThread([codeMessage('1', 1), codeMessage('2', 2)]), true);
 
     expect(result.gameNumber).toBe(2);
+  });
+
+  it.each([true, false])('asks dennys for a new code only for a replacement: %s', async replacement => {
+    await issue(inThread([codeMessage('1', 1)]), replacement);
+
+    expect(vi.mocked(issueTournamentCode).mock.lastCall?.[3]).toBe(replacement);
   });
 
   it('holds the number through repeated replacements', async () => {
