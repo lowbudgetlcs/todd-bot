@@ -13,6 +13,7 @@ every boot.
 | `/start-series` | `opposing_captain` (user, **required**) | The main flow. Walks you through division → teams → stage, creates the game in Dennys, and posts the tournament code with a thread and draft links. |
 | `/set-current-event` | — | Lists event groups from Dennys and sets the one `/start-series` scopes to. Persisted across restarts. |
 | `/player_point_calculator` | — | Opens a modal that estimates a player's LBLCS point value from their rank. |
+| `/roster` | — | Division → team, then a private reply with each player's OP.GG link, a team multi, and a dropdown to build a custom multi of up to 7 players. Shows what Dennys holds, not the live sheet. A player whose Dennys name is not a Riot ID (`Name#TAG`) is listed without a link. Needs Dennys 1.5.0. |
 | `/coinflip` | — | Heads or tails. Also the quickest way to check the bot is alive and commands registered. |
 | `/team-opgg` | — | **Not implemented.** Throws `'Not Implemented'`. |
 

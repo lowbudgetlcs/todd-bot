@@ -102,6 +102,12 @@ export const eventWithTeamsSchema = z.object({
   teams: z.array(teamSchema),
 });
 
+export const rosterSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  players: z.array(z.object({ id: z.number(), name: z.string() })),
+});
+
 export const seriesSchema = z.object({
   id: z.number(),
   // Always two entries, from a Pair<TeamId, TeamId>. Order does not imply blue/red.
@@ -182,6 +188,7 @@ export type Event = z.infer<typeof eventSchema>;
 export type EventWithTeams = z.infer<typeof eventWithTeamsSchema>;
 export type EventWithSeries = z.infer<typeof eventWithSeriesSchema>;
 export type Team = z.infer<typeof teamSchema>;
+export type Roster = z.infer<typeof rosterSchema>;
 export type Series = z.infer<typeof seriesSchema>;
 export type SeriesWithGames = z.infer<typeof seriesWithGamesSchema>;
 export type TournamentCode = z.infer<typeof tournamentCodeSchema>;
