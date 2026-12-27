@@ -307,11 +307,12 @@ export const issueTournamentCode = async (
   seriesId: number,
   blueside: Team,
   redside: Team,
+  newCode = false,
 ): Promise<TournamentCode> => {
   logger.info(
     `Issuing tournament code for series ${seriesId} with blue team ${blueside.id} and red team ${redside.id}`,
   );
-  const body: CreateGameRequest = { blueTeamId: blueside.id, redTeamId: redside.id };
+  const body: CreateGameRequest = { blueTeamId: blueside.id, redTeamId: redside.id, newCode };
   return apiSend(
     'POST',
     `/series/${seriesId}/game`,
