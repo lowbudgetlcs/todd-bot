@@ -737,10 +737,13 @@ response shapes in `src/dennysSchemas.ts`.
 | GET | `/event/{id}/teams` | Teams in a division | `EventWithTeams` |
 | GET | `/team/{id}` | Team display name | `Team` |
 | GET | `/event/{id}/series?teamIds={a}&teamIds={b}&stage={s}` | Find the scheduled series, then keep only `NOT_STARTED`/`IN_PROGRESS` | `EventWithSeries` |
+| GET | `/eventGroup/{id}/series?from={t}&to={t}` | A week of scheduled series, for `/schedule`. Optional repeated `eventIds`, `anyTeamIds` | `ScheduledSeries[]` |
 | GET | `/series/{id}` | Game number, Bo count, codes and games so far | `SeriesWithGames` |
 | POST | `/series/{id}/game` | Issue a Riot tournament code | `TournamentCode` |
 | POST | `/series/{id}/refresh` | Re-ask Riot about one code | `SeriesWithGames` |
 | POST | `/series/{id}/results` | Record who won a game | `Game` |
+| PUT | `/series/{id}/schedule` | Set when a series is played | `Series` |
+| DELETE | `/series/{id}/schedule` | Clear that time | `Series` |
 
 Bodies: `{ blueTeamId, redTeamId }` for the code, `{ winnerTeamId?, loserTeamId?,
 tournamentCodeId?, shortcode? }` for a result, `{ tournamentCodeId? | shortcode? }`

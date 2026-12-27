@@ -30,6 +30,9 @@ const {
   issueTournamentCode,
   reportSeriesResult,
   refreshSeriesFromCode,
+  scheduleSeries,
+  clearSeriesSchedule,
+  getScheduledSeries,
   isRiotGatewayError,
   isRetryableRiotGatewayError,
   isCodeLimitError,
@@ -200,6 +203,29 @@ describe('writes are never retried', () => {
       status: 409,
       body: 'series already has 3 games',
     });
+  });
+});
+
+describe('series schedule', () => {
+  it('sets a time as UTC, and clears it', async () => {
+    fetchWithRetry.mockImplementation(async () => ok(aSeriesWithGames({ scheduledAt: WHEN })));
+    expect((await scheduleSeries(756, new Date(WHEN))).scheduledAt).toBe(WHEN);
+    expect(urlOf()).toBe(`${API_URL}/series/756/schedule`);
+    expect(initOf().method).toBe('PUT');
+    expect(bodyOf()).toEqual({ scheduledAt: '2026-08-09T00:00:00.000Z' });
+
+    await clearSeriesSchedule(756);
+    expect(fetchWithRetry.mock.lastCall![1].method).toBe('DELETE');
+  });
+
+  it('repeats a filter per id, and leaves out an empty one', async () => {
+    fetchWithRetry.mockResolvedValue(ok([]));
+    const at = new Date(WHEN);
+    await getScheduledSeries(5, { from: at, to: at, eventIds: [7, 8], anyTeamIds: [] });
+    const url = new URL(urlOf());
+    expect(url.pathname).toBe('/eventGroup/5/series');
+    expect(url.searchParams.getAll('eventIds')).toEqual(['7', '8']);
+    expect(url.searchParams.has('anyTeamIds')).toBe(false);
   });
 });
 

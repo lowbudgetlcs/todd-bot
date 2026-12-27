@@ -10,6 +10,8 @@ import {
   eventWithTeamsSchema,
   gameSchema,
   isSeriesOpen,
+  scheduledSeriesListSchema,
+  seriesSchema,
   seriesWithGamesSchema,
   teamSchema,
   tournamentCodeSchema,
@@ -19,6 +21,7 @@ import {
   type EventWithTeams,
   type Game,
   type ReportResultRequest,
+  type ScheduledSeries,
   type Series,
   type SeriesWithGames,
   type Team,
@@ -42,6 +45,7 @@ export type {
   Game,
   GameResult,
   ReportResultRequest,
+  ScheduledSeries,
   Series,
   SeriesStatus,
   SeriesWithGames,
@@ -125,7 +129,7 @@ const apiGet = <S extends z.ZodType>(path: string, label: string, schema: S): Pr
  * it explicitly keeps that visible at the seam where it matters.
  */
 const apiSend = <S extends z.ZodType>(
-  method: 'POST' | 'DELETE',
+  method: 'POST' | 'PUT' | 'DELETE',
   path: string,
   label: string,
   schema: S,
@@ -263,7 +267,37 @@ export const nextGameNumber = (series: SeriesWithGames): number =>
 export const getNextGameNumber = async (seriesId: number): Promise<number> =>
   nextGameNumber(await getSeries(seriesId));
 
+/**
+ * Series in an event group with a time in [from, to), earliest first. Includes
+ * finished and cancelled ones. An empty filter list means no filter.
+ */
+export const getScheduledSeries = async (
+  eventGroupId: number,
+  filter: { from: Date; to: Date; eventIds: number[]; anyTeamIds: number[] },
+): Promise<ScheduledSeries[]> => {
+  const query = new URLSearchParams({
+    from: filter.from.toISOString(),
+    to: filter.to.toISOString(),
+  });
+  filter.eventIds.forEach(id => query.append('eventIds', String(id)));
+  filter.anyTeamIds.forEach(id => query.append('anyTeamIds', String(id)));
+  return apiGet(
+    `/eventGroup/${eventGroupId}/series?${query.toString()}`,
+    `getScheduledSeries(${eventGroupId})`,
+    scheduledSeriesListSchema,
+  );
+};
+
 // Writes
+
+/** Set or replace when a series is played. 409 if it is already finished or cancelled. */
+export const scheduleSeries = async (seriesId: number, at: Date): Promise<Series> =>
+  apiSend('PUT', `/series/${seriesId}/schedule`, `scheduleSeries(${seriesId})`, seriesSchema, {
+    scheduledAt: at.toISOString(),
+  });
+
+export const clearSeriesSchedule = async (seriesId: number): Promise<Series> =>
+  apiSend('DELETE', `/series/${seriesId}/schedule`, `clearSeriesSchedule(${seriesId})`, seriesSchema);
 
 /**
  * Ask Riot for a tournament code, via Dennys. Called createGame before 1.4.0;

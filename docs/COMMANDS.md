@@ -13,6 +13,10 @@ every boot.
 | `/start-series` | `opposing_captain` (user, **required**) | The main flow. Walks you through division → teams → stage, creates the game in Dennys, and posts the tournament code with a thread and draft links. |
 | `/set-current-event` | — | Lists event groups from Dennys and sets the one `/start-series` scopes to. Persisted across restarts. |
 | `/player_point_calculator` | — | Opens a modal that estimates a player's LBLCS point value from their rank. |
+| `/schedule-series` | `date`, `time` (**required**) | Division → teams and stage → confirm, then a public post with the time. The series must already exist in Dennys. Needs Dennys 1.5.0, as do the three below. |
+| `/reschedule-series` | `date`, `time` (**required**) | Same steps for a series that already has a time. The post shows old → new. |
+| `/unschedule-series` | — | Same steps, clears the time. Does not cancel the series. |
+| `/schedule` | `offset`, `division`, `team` | One LBLCS week of scheduled series (Wednesday to Tuesday), in a private reply with Previous and Next buttons. |
 | `/coinflip` | — | Heads or tails. Also the quickest way to check the bot is alive and commands registered. |
 | `/team-opgg` | — | **Not implemented.** Throws `'Not Implemented'`. |
 
@@ -30,6 +34,23 @@ restriction survives redeploys. (It did not always: an earlier version cleared
 the guild's commands to `[]` first, which minted new IDs on every boot and wiped
 these restrictions — set one before that fix and you'd have to re-apply it after
 each deploy.)
+
+---
+
+### Scheduling
+
+**Files:** [src/scheduling.ts](../src/scheduling.ts), [src/easternTime.ts](../src/easternTime.ts), [src/commands/schedule.ts](../src/commands/schedule.ts)
+
+- **Restrict the three `-series` commands to captains and above** in Server
+  Settings → Integrations, like `/start-series`. A new command is open to
+  everyone until someone does. `/schedule` is meant to be open.
+- `date` is month/day (`10/13`, or `10/13/2026`). With no year, a date more than
+  half a year back means next year. `time` needs AM or PM (`8:00 PM`).
+- Input is New York wall-clock time whatever zone is typed after it, so
+  "8:00 PM EST" in October is 8 PM on the clock. Dennys gets UTC.
+- Todd does not check that the captain is on one of the two teams.
+- `/schedule` matches `division` and `team` on part of the name. Cancelled series
+  are left out.
 
 ---
 

@@ -121,10 +121,17 @@ export const seriesSchema = z.object({
   totalGames: z.number(),
   eventStage: eventStageSchema,
   status: seriesStatusSchema,
+  // UTC. Null until a captain schedules it.
+  scheduledAt: z.string().nullish(),
   eventId: unread(z.number()),
   winnerTeamId: unread(z.number()),
   doubleLoss: unread(z.boolean()),
 });
+
+/** GET /eventGroup/{id}/series, asked for a time range, so every one has a time. */
+export const scheduledSeriesListSchema = z.array(
+  seriesSchema.extend({ eventId: z.number(), scheduledAt: z.string() }),
+);
 
 export const eventWithSeriesSchema = z.object({
   ...eventFields,
@@ -192,6 +199,7 @@ export type Event = z.infer<typeof eventSchema>;
 export type EventWithTeams = z.infer<typeof eventWithTeamsSchema>;
 export type EventWithSeries = z.infer<typeof eventWithSeriesSchema>;
 export type Team = z.infer<typeof teamSchema>;
+export type ScheduledSeries = z.infer<typeof scheduledSeriesListSchema>[number];
 export type Series = z.infer<typeof seriesSchema>;
 export type SeriesWithGames = z.infer<typeof seriesWithGamesSchema>;
 export type TournamentCode = z.infer<typeof tournamentCodeSchema>;
