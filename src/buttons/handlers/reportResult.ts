@@ -24,6 +24,7 @@ import {
   shortcodeIn,
 } from '../../seriesControl.ts';
 import type { ControlThread } from '../../seriesControl.ts';
+import { refuseIfNotAllowed } from '../permissions.ts';
 import { safeDefer, safeInteractionError } from '../../interactionSafety.ts';
 import { config } from '../../config.ts';
 import { SeriesData } from '../../types/toddData.ts';
@@ -31,9 +32,6 @@ import log from 'loglevel';
 
 const logger = log.getLogger('reportResult');
 logger.setLevel('info');
-
-const mayAct = (interaction: ButtonInteraction, originalUserId: string, enemyCaptainId: string) =>
-  interaction.user.id === originalUserId || interaction.user.id === enemyCaptainId;
 
 /**
  * Brings the thread into line with what dennys now holds.
@@ -204,13 +202,7 @@ export async function handleReportResult(interaction: ButtonInteraction) {
   try {
     const data = parseButtonData(interaction.customId);
     const seriesData = data.seriesData;
-    if (!mayAct(interaction, data.originalUserId, seriesData.enemyCaptainId)) {
-      await interaction.reply({
-        content: 'Only the two captains in this series can report a result.',
-        ephemeral: true,
-      });
-      return;
-    }
+    if (await refuseIfNotAllowed(interaction, data)) return;
 
     if (!(await safeDefer(interaction, { ephemeral: true }))) return;
 
@@ -355,13 +347,7 @@ async function report(interaction: ButtonInteraction, winner: 'team1' | 'team2')
   try {
     const data = parseButtonData(interaction.customId);
     const seriesData = data.seriesData;
-    if (!mayAct(interaction, data.originalUserId, seriesData.enemyCaptainId)) {
-      await interaction.reply({
-        content: 'Only the two captains in this series can report a result.',
-        ephemeral: true,
-      });
-      return;
-    }
+    if (await refuseIfNotAllowed(interaction, data)) return;
 
     if (!(await safeDefer(interaction, { update: true }))) return;
 

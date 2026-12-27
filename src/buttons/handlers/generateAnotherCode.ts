@@ -1,6 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonInteraction, ButtonStyle } from "discord.js";
 import { createButton, createButtonData, parseButtonData } from "../button.ts";
 import { getTeam, Team } from '../../dennys.ts';
+import { refuseIfNotAllowed } from "../permissions.ts";
 import log from 'loglevel';
 import { SeriesData } from "../../types/toddData.ts";
 import { safeDefer, safeInteractionError } from "../../interactionSafety.ts";
@@ -11,15 +12,8 @@ export async function handleGenerateAnotherCode(interaction: ButtonInteraction) 
   try {
     const data = parseButtonData(interaction.customId);
     const seriesData = data.seriesData;
-    const enemyCaptainId = seriesData.enemyCaptainId;
     logger.info(`handleGenerateAnotherCode called with data: ${JSON.stringify(data)}`);
-    if (interaction.user.id !== data.originalUserId && interaction.user.id !== enemyCaptainId) {
-      await interaction.reply({
-        content: "Only the person who generated the original code can generate another one.",
-        ephemeral: true
-      });
-      return;
-    }
+    if (await refuseIfNotAllowed(interaction, data)) return;
 
     // getTeam hits dennys twice, which can outrun Discord's 3 second deadline.
     // This flow answers with a new ephemeral message, so defer a reply rather

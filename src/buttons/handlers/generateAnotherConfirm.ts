@@ -1,6 +1,7 @@
 import { ButtonInteraction } from "discord.js";
 import { parseButtonData } from "../button.ts";
 import { getTournamentCode } from "../../commands/tournament.ts";
+import { isSeriesCaptain, refuseIfNotAllowed } from "../permissions.ts";
 import log from 'loglevel';
 import { safeDefer, safeInteractionError } from "../../interactionSafety.ts";
 import {
@@ -29,13 +30,7 @@ export async function handleGenerateAnotherConfirm(interaction: ButtonInteractio
     const team2 = seriesData.team2Id;
     const division = seriesData.divisionId;
     const enemyCaptainId = seriesData.enemyCaptainId;
-    if (interaction.user.id !== data.originalUserId && interaction.user.id !== enemyCaptainId) {
-      await interaction.reply({
-        content: "Only the person who generated the original code can generate another one.",
-        ephemeral: true
-      });
-      return;
-    }
+    if (await refuseIfNotAllowed(interaction, data)) return;
     const opposing_captain = enemyCaptainId != interaction.user.id? enemyCaptainId: data.originalUserId;
 
     // getTournamentCode is the slowest call in the bot - an event lookup, two
@@ -63,6 +58,8 @@ export async function handleGenerateAnotherConfirm(interaction: ButtonInteractio
       seriesId: seriesData.seriesId,
       interaction,
       enemyCaptainId: opposing_captain,
+      // Staff are in neither team, so the code message names both captains instead.
+      captainIds: isSeriesCaptain(interaction, data) ? undefined : [data.originalUserId, enemyCaptainId],
       first: false,
       replacement,
     });

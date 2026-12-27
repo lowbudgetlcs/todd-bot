@@ -1,5 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonInteraction, ButtonStyle, MessageFlags } from 'discord.js';
 import { createButton, createButtonData, parseButtonData } from '../button.ts';
+import { refuseIfNotAllowed } from '../permissions.ts';
 import { safeDefer, safeInteractionError } from '../../interactionSafety.ts';
 import { getSeries, remainingCodeAllowance } from '../../dennys.ts';
 import {
@@ -15,9 +16,6 @@ import log from 'loglevel';
 const logger = log.getLogger('recovery');
 logger.setLevel('info');
 
-const mayAct = (interaction: ButtonInteraction, originalUserId: string, enemyCaptainId: string) =>
-  interaction.user.id === originalUserId || interaction.user.id === enemyCaptainId;
-
 /**
  * "Go play a custom game" is minted onto two different kinds of message: the
  * public recovery row posted in-thread when a code fails outright, and the
@@ -29,13 +27,6 @@ const mayAct = (interaction: ButtonInteraction, originalUserId: string, enemyCap
 const cameFromEphemeralMessage = (interaction: ButtonInteraction) =>
   interaction.message?.flags?.has(MessageFlags.Ephemeral) ?? false;
 
-async function refuse(interaction: ButtonInteraction) {
-  await interaction.reply({
-    content: 'Only the two captains in this series can do that.',
-    ephemeral: true,
-  });
-}
-
 /**
  * A dead code and a code that never generated need the same exits. Gating the
  * custom path on "Riot is down" strands captains whose code technically works
@@ -45,7 +36,7 @@ export async function handleCodeNotWorking(interaction: ButtonInteraction) {
   try {
     const data = parseButtonData(interaction.customId);
     const seriesData = data.seriesData;
-    if (!mayAct(interaction, data.originalUserId, seriesData.enemyCaptainId)) return refuse(interaction);
+    if (await refuseIfNotAllowed(interaction, data)) return;
     if (!(await safeDefer(interaction, { ephemeral: true }))) return;
 
     // A read, and an unknown allowance leaves the option up: dennys is the
@@ -101,7 +92,7 @@ export async function handlePlayCustom(interaction: ButtonInteraction) {
   try {
     const data = parseButtonData(interaction.customId);
     const seriesData = data.seriesData;
-    if (!mayAct(interaction, data.originalUserId, seriesData.enemyCaptainId)) return refuse(interaction);
+    if (await refuseIfNotAllowed(interaction, data)) return;
     // Editing in place on the ephemeral menu is what stops the previous step
     // from being left behind - see cameFromEphemeralMessage above.
     const opts = cameFromEphemeralMessage(interaction) ? { update: true } : { ephemeral: true };
@@ -143,7 +134,7 @@ export async function handlePlayCustomConfirm(interaction: ButtonInteraction) {
   try {
     const data = parseButtonData(interaction.customId);
     const seriesData = data.seriesData;
-    if (!mayAct(interaction, data.originalUserId, seriesData.enemyCaptainId)) return refuse(interaction);
+    if (await refuseIfNotAllowed(interaction, data)) return;
     if (!(await safeDefer(interaction, { update: true }))) return;
 
     logger.info(

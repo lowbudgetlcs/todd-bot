@@ -79,7 +79,7 @@ fine for local development.
 | `API_TIMEOUT_MS` | `20000` | Per-attempt timeout on every outbound HTTP call. Must be positive — `AbortSignal.timeout` has no "no timeout" value, so `0` is treated as a mistake, not as "disabled" |
 | `API_RETRIES` | `2` | Retry budget for **GET** requests only. Non-GET calls never retry unless a call site opts in. **`0` is honored** — it's the setting to reach for when retries are making an incident worse |
 | `POST_GAME_FORM_URL` | the current LBLCS form | The link Todd posts when a series finishes. Set it when the season rolls, so a new form does not need a deploy |
-| `DEV_TEAM_ROLE_ID` | the LBLCS dev role | Role pinged when a series hits the lifetime code cap and locks itself. Must be a bare snowflake — anything else warns and falls back |
+| `DEV_TEAM_ROLE_ID` | the LBLCS dev role | Role pinged when a series hits the lifetime code cap and locks itself. Its members can also use the buttons on any series. Must be a bare snowflake — anything else warns and falls back |
 
 These are parsed in [src/config.ts](../src/config.ts), not at the point of use.
 Unset and blank mean "use the default"; anything unparseable, negative, or (for
@@ -185,9 +185,9 @@ command before re-registering.
    `createButton(...)` from `src/buttons/button.ts`. That is what encodes the
    series state into the `custom_id` — see
    [ARCHITECTURE.md](ARCHITECTURE.md#state-lives-in-the-custom_id).
-4. Check permissions inside the handler. The convention is that only
-   `data.originalUserId` or `seriesData.enemyCaptainId` may act; everyone else
-   gets an ephemeral refusal.
+4. Check permissions inside the handler with `refuseIfNotAllowed` from
+   `src/buttons/permissions.ts`. The two captains, server admins and the dev role
+   may act; everyone else gets an ephemeral refusal.
 
 ## Code style and tooling
 

@@ -182,10 +182,11 @@ lookup table is [src/buttons/handlers.ts](../src/buttons/handlers.ts).
 | `play_custom_confirm` | ✅ Yes, we're playing a custom | `handlePlayCustomConfirm` | Posts the *We finished the custom game* button into the thread. |
 | `end_series` | — | — | Retired. No button ever used it, and Dennys now closes a series automatically when enough results are written. The wire code stays reserved so a new tag cannot inherit it. |
 
-**Who is allowed to click:** every handler checks `interaction.user.id` against
-`data.originalUserId` *or* `seriesData.enemyCaptainId`. Both captains can drive
-the series; anyone else gets an ephemeral refusal such as *"Only the person who
-generated the original code can generate another one."*
+**Who is allowed to click:** every handler calls `refuseIfNotAllowed`
+(`src/buttons/permissions.ts`). Both captains can drive the series, and so can
+anyone with the Discord **Administrator** permission or the `DEV_TEAM_ROLE_ID`
+role, on any series. Anyone else gets an ephemeral refusal: *"Only the two
+captains in this series, admins and devs can use these buttons."*
 
 ## Select menus
 

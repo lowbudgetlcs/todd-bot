@@ -675,7 +675,8 @@ generate_another  ──► "Current sides" + [Confirm] [Switch Sides] [Cancel]
 
 `handleGenerateAnotherConfirm` also flips the "enemy captain" perspective, so
 whichever of the two captains clicks is treated as the generator and the other as
-the opponent.
+the opponent. When staff click, they are the generator and the message names both
+captains.
 
 ## HTTP: `src/http.ts`
 
