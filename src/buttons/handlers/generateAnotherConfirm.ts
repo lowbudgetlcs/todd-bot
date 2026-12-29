@@ -81,7 +81,7 @@ export async function handleGenerateAnotherConfirm(interaction: ButtonInteractio
         await thread.send({
           content: `${RECOVERY_MARKER} ${tournamentCode.error}`,
           components: [
-            buildRecoveryRow(data.originalUserId, seriesData, tournamentCode.retryable),
+            buildRecoveryRow(data.originalUserId, seriesData, tournamentCode.retryable, replacement),
           ],
         });
       }

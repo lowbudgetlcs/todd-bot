@@ -22,6 +22,7 @@ const {
   getEvents,
   getEvent,
   getEventWithTeams,
+  getRoster,
   getTeam,
   getTotalGames,
   getSeriesId,
@@ -29,8 +30,6 @@ const {
   getNextGameNumber,
   issueTournamentCode,
   reportSeriesResult,
-  completeSeries,
-  reopenSeries,
   refreshSeriesFromCode,
   isRiotGatewayError,
   isRetryableRiotGatewayError,
@@ -98,9 +97,9 @@ const aSeries = (over: Record<string, unknown> = {}) => ({
   teamIds: [2, 8],
   totalGames: 3,
   eventStage: 'REGULAR_SEASON',
-  completed: false,
-  completedAt: null,
-  reopenedAt: null,
+  status: 'IN_PROGRESS',
+  winnerTeamId: null,
+  doubleLoss: false,
   ...over,
 });
 
@@ -173,7 +172,13 @@ describe('request construction', () => {
     expect(urlOf()).toBe(`${API_URL}/series/5/game`);
     expect(initOf().method).toBe('POST');
     expect(initOf().headers).toMatchObject({ Authorization: 'Bearer test-dennys-token' });
-    expect(bodyOf()).toEqual({ blueTeamId: 11, redTeamId: 22 });
+    expect(bodyOf()).toEqual({ blueTeamId: 11, redTeamId: 22, newCode: false });
+  });
+
+  it('asks for a new code when replacing a dead one', async () => {
+    fetchWithRetry.mockResolvedValue(ok(aCode(), 201));
+    await issueTournamentCode(5, BLUE, RED, true);
+    expect(bodyOf()).toMatchObject({ newCode: true });
   });
 });
 
@@ -184,8 +189,6 @@ describe('writes are never retried', () => {
   it.each([
     ['issueTournamentCode', () => issueTournamentCode(5, BLUE, RED), aCode()],
     ['reportSeriesResult', () => reportSeriesResult(5, { winnerTeamId: 2 }), aGame()],
-    ['completeSeries', () => completeSeries(5), aSeries({ completed: true })],
-    ['reopenSeries', () => reopenSeries(5), aSeries()],
     [
       'refreshSeriesFromCode',
       () => refreshSeriesFromCode(5, 'NA050c5-abc'),
@@ -318,17 +321,38 @@ describe('response shapes', () => {
   });
 });
 
+describe('getRoster', () => {
+  it('asks for one event, which dennys 1.5.0 requires', async () => {
+    const players = [{ id: 1, name: 'Ann#NA1', discordId: null, accounts: [] }];
+    fetchWithRetry.mockResolvedValue(ok({ ...aTeam({ id: 3 }), players }));
+    const roster = await getRoster(3, 7);
+    expect(urlOf()).toBe(`${API_URL}/team/3/players?eventId=7`);
+    expect(roster.players).toEqual([{ id: 1, name: 'Ann#NA1' }]);
+  });
+});
+
 describe('series lookup', () => {
-  it('sends both team ids, the stage, and completed=false', async () => {
+  it('sends both team ids and the stage, and no status filter', async () => {
     fetchWithRetry.mockResolvedValue(ok(anEventWithSeries([aSeries()])));
     await getSeriesId(1, 2, 8, 'REGULAR_SEASON');
     const url = new URL(urlOf());
     expect(url.pathname).toBe('/event/1/series');
     expect(url.searchParams.getAll('teamIds')).toEqual(['2', '8']);
     expect(url.searchParams.get('stage')).toBe('REGULAR_SEASON');
-    // Dennys closes a series on result write. Without this filter the next code
-    // for the same pair lands in the series they already played.
-    expect(url.searchParams.get('completed')).toBe('false');
+    expect(url.searchParams.has('status')).toBe(false);
+    expect(url.searchParams.has('completed')).toBe(false);
+  });
+
+  it.each(['COMPLETE', 'CANCELLED'])('skips a %s series for the same pair', async status => {
+    fetchWithRetry.mockResolvedValue(
+      ok(anEventWithSeries([aSeries({ id: 700, status }), aSeries({ status: 'IN_PROGRESS' })])),
+    );
+    expect(await getSeriesId(1, 2, 8, 'REGULAR_SEASON')).toBe(756);
+  });
+
+  it('treats an unknown status as finished', async () => {
+    fetchWithRetry.mockResolvedValue(ok(anEventWithSeries([aSeries({ status: 'ARCHIVED' })])));
+    expect(await getSeriesId(1, 2, 8, 'REGULAR_SEASON')).toBe(0);
   });
 
   it('reads the series off the event wrapper', async () => {
@@ -419,24 +443,6 @@ describe('series lifecycle', () => {
   it('treats the idempotent 200 the same as the 201', async () => {
     fetchWithRetry.mockResolvedValue(ok(aGame({ number: 2 }), 200));
     expect((await reportSeriesResult(756, { shortcode: 'ABC123' })).number).toBe(2);
-  });
-
-  it('completes a series, defaulting to an empty body', async () => {
-    fetchWithRetry.mockResolvedValue(ok(aSeries({ completed: true, completedAt: WHEN })));
-    const series = await completeSeries(756);
-    expect(urlOf()).toBe(`${API_URL}/series/756/complete`);
-    expect(initOf().method).toBe('POST');
-    expect(bodyOf()).toEqual({});
-    expect(series.completed).toBe(true);
-  });
-
-  it('reopens a series with no request body', async () => {
-    fetchWithRetry.mockResolvedValue(ok(aSeries({ reopenedAt: WHEN })));
-    const series = await reopenSeries(756);
-    expect(urlOf()).toBe(`${API_URL}/series/756/complete`);
-    expect(initOf().method).toBe('DELETE');
-    expect(initOf().body).toBeUndefined();
-    expect(series.reopenedAt).toBe(WHEN);
   });
 });
 

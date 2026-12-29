@@ -56,6 +56,18 @@ export const eventStatusSchema = looseEnum([
   'CANCELED',
 ] as const);
 
+export type SeriesStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETE' | 'CANCELLED' | (string & {});
+export const seriesStatusSchema = looseEnum([
+  'NOT_STARTED',
+  'IN_PROGRESS',
+  'COMPLETE',
+  'CANCELLED',
+] as const);
+
+/** Still taking codes. Anything else is finished, including a status Todd does not know yet. */
+export const isSeriesOpen = (series: { status: SeriesStatus }): boolean =>
+  series.status === 'NOT_STARTED' || series.status === 'IN_PROGRESS';
+
 export const eventGroupSchema = z.object({
   id: z.number(),
   name: z.string(),
@@ -102,18 +114,22 @@ export const eventWithTeamsSchema = z.object({
   teams: z.array(teamSchema),
 });
 
+export const rosterSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  players: z.array(z.object({ id: z.number(), name: z.string() })),
+});
+
 export const seriesSchema = z.object({
   id: z.number(),
   // Always two entries, from a Pair<TeamId, TeamId>. Order does not imply blue/red.
   teamIds: z.array(z.number()),
   totalGames: z.number(),
   eventStage: eventStageSchema,
-  // New in 1.4.0. Dennys closes a series on result write, and this is what keeps
-  // a finished series out of the candidate set for the next code.
-  completed: z.boolean(),
+  status: seriesStatusSchema,
   eventId: unread(z.number()),
-  completedAt: unread(z.string()),
-  reopenedAt: unread(z.string()),
+  winnerTeamId: unread(z.number()),
+  doubleLoss: unread(z.boolean()),
 });
 
 export const eventWithSeriesSchema = z.object({
@@ -182,6 +198,7 @@ export type Event = z.infer<typeof eventSchema>;
 export type EventWithTeams = z.infer<typeof eventWithTeamsSchema>;
 export type EventWithSeries = z.infer<typeof eventWithSeriesSchema>;
 export type Team = z.infer<typeof teamSchema>;
+export type Roster = z.infer<typeof rosterSchema>;
 export type Series = z.infer<typeof seriesSchema>;
 export type SeriesWithGames = z.infer<typeof seriesWithGamesSchema>;
 export type TournamentCode = z.infer<typeof tournamentCodeSchema>;
@@ -192,6 +209,8 @@ export type GameResult = z.infer<typeof gameResultSchema>;
 export type CreateGameRequest = {
   blueTeamId: number;
   redTeamId: number;
+  /** False returns the code already open for this game, if there is one. */
+  newCode: boolean;
 };
 
 /**
@@ -206,10 +225,4 @@ export type ReportResultRequest = {
   loserTeamId?: number;
   tournamentCodeId?: number;
   shortcode?: string;
-};
-
-/** Body of POST /series/{id}/complete. Both fields optional; `{}` is valid. */
-export type CompleteSeriesRequest = {
-  winnerTeamId?: number;
-  loserTeamId?: number;
 };
