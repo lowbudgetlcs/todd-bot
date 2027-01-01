@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createButtonData, parseButtonData } from '../src/buttons/button.ts';
 import { SeriesData } from '../src/types/toddData.ts';
+import { config } from '../src/config.ts';
 
 /**
  * A mid-series regenerate ("Generate Next Game") that Riot refuses has no
@@ -183,6 +184,33 @@ describe('a mid-series regenerate that Riot refuses', () => {
       b => parseButtonData(b.custom_id).seriesData.seriesId,
     );
     expect(ids).toEqual([756]);
+  });
+});
+
+describe('who the code is credited to', () => {
+  const generatedBy = async (userId: string) => {
+    getTournamentCode.mockResolvedValue({ error: 'stop here' });
+    const interaction = {
+      ...makeInteraction(),
+      user: { id: userId },
+      member: { roles: [config.DEV_TEAM_ROLE_ID] },
+    };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await handleGenerateAnotherConfirm(interaction as any);
+    return getTournamentCode.mock.calls[0][0];
+  };
+
+  it('passes both captains when a dev who is not playing presses it', async () => {
+    expect((await generatedBy('999999999999999999')).captainIds).toEqual([
+      ORIGINAL_USER,
+      ENEMY_CAPTAIN,
+    ]);
+  });
+
+  it('treats a dev who is a captain in the series as a captain', async () => {
+    const request = await generatedBy(ENEMY_CAPTAIN);
+    expect(request.captainIds).toBeUndefined();
+    expect(request.enemyCaptainId).toBe(ORIGINAL_USER);
   });
 });
 

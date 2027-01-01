@@ -808,6 +808,34 @@ describe('the game number of a code issued mid-series', () => {
   });
 });
 
+describe('who the code message names', () => {
+  const messageFor = async (captainIds?: string[]) =>
+    (
+      await getTournamentCode({
+        team1Id: 11,
+        team2Id: 22,
+        divisionId: 7,
+        stage: 'REGULAR_SEASON',
+        seriesId: 0,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        interaction: makeInteraction('generate_another_confirm') as any,
+        enemyCaptainId: '223456789012345678',
+        captainIds,
+        first: true,
+      })
+    ).discordResponse;
+
+  it('names the opponent when a captain generated it', async () => {
+    expect(await messageFor()).toContain('Enemy Captain: <@223456789012345678>');
+  });
+
+  it('names both captains when staff generated it', async () => {
+    const message = await messageFor(['1', '2']);
+    expect(message).toContain('Captains: <@1> <@2>');
+    expect(message).not.toContain('Enemy Captain');
+  });
+});
+
 describe('an oversized stage is refused before the game exists', () => {
   it('handleBothTeamSubmission stops before the code is issued', async () => {
     // The failure this prevents: the game is created, then the button carrying

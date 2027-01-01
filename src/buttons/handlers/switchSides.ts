@@ -1,5 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonInteraction, ButtonStyle } from "discord.js";
 import { createButton, createButtonData, parseButtonData } from "../button.ts";
+import { refuseIfNotAllowed } from "../permissions.ts";
 import log from 'loglevel';
 import { getTeam, Team } from "../../dennys.ts";
 import { SeriesData } from "../../types/toddData.ts";
@@ -12,13 +13,7 @@ export async function handleSwitchSides(interaction: ButtonInteraction) {
     const data = parseButtonData(interaction.customId);
     logger.info(`handleSwitchSides called with data: ${JSON.stringify(data)}`);
     const seriesData = data.seriesData;
-    if (interaction.user.id !== data.originalUserId && interaction.user.id !== seriesData.enemyCaptainId) {
-      await interaction.reply({
-        content: "Only the person who generated the original code can switch sides.",
-        ephemeral: true
-      });
-      return;
-    }
+    if (await refuseIfNotAllowed(interaction, data)) return;
 
     // getTeam hits dennys twice, which can outrun Discord's 3 second deadline.
     // Acknowledge first; editReply below replaces what update() used to do.

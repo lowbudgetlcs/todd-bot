@@ -195,9 +195,10 @@ error, something built a thread name without going through that helper.
 - **The dropdowns went dead.** The message component collectors in
   `/start-series` have a 5-minute lifetime. After that the menus silently do
   nothing and the user must re-run the command. This is expected.
-- **"Only the person who generated the original code can ..."** Only the user who
-  started the flow and the named `opposing_captain` may click. Anyone else,
-  including staff, is refused.
+- **"Only the two captains in this series, admins and devs ..."** The user is
+  neither the person who started the flow nor the named `opposing_captain`, and
+  has neither the Discord Administrator permission nor the `DEV_TEAM_ROLE_ID`
+  role. An admin role without the Administrator permission does not count.
 
 ## A `custom_id` parses wrong / a button does nothing
 
