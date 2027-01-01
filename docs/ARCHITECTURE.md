@@ -738,6 +738,7 @@ response shapes in `src/dennysSchemas.ts`.
 | GET | `/event/{id}` | Division name + `eventStages` | `Event` |
 | GET | `/event/{id}/teams` | Teams in a division | `EventWithTeams` |
 | GET | `/team/{id}` | Team display name | `Team` |
+| GET | `/team/{id}/players?eventId={e}` | A team's players in one division, for `/roster` | `Roster` |
 | GET | `/event/{id}/series?teamIds={a}&teamIds={b}&stage={s}` | Find the scheduled series, then keep only `NOT_STARTED`/`IN_PROGRESS` | `EventWithSeries` |
 | GET | `/series/{id}` | Game number, Bo count, codes and games so far | `SeriesWithGames` |
 | POST | `/series/{id}/game` | Issue a Riot tournament code | `TournamentCode` |

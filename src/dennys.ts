@@ -10,6 +10,7 @@ import {
   eventWithTeamsSchema,
   gameSchema,
   isSeriesOpen,
+  rosterSchema,
   seriesWithGamesSchema,
   teamSchema,
   tournamentCodeSchema,
@@ -19,6 +20,7 @@ import {
   type EventWithTeams,
   type Game,
   type ReportResultRequest,
+  type Roster,
   type Series,
   type SeriesWithGames,
   type Team,
@@ -42,6 +44,7 @@ export type {
   Game,
   GameResult,
   ReportResultRequest,
+  Roster,
   Series,
   SeriesStatus,
   SeriesWithGames,
@@ -172,6 +175,14 @@ export const getEventWithTeams = async (eventId: number): Promise<EventWithTeams
 
 export const getTeam = async (teamId: number): Promise<Team> =>
   apiGet(`/team/${teamId}`, `getTeam(${teamId})`, teamSchema);
+
+/** A team's players in one event. Rosters are per event as of dennys 1.5.0. */
+export const getRoster = async (teamId: number, eventId: number): Promise<Roster> =>
+  apiGet(
+    `/team/${teamId}/players?eventId=${eventId}`,
+    `getRoster(${teamId}, ${eventId})`,
+    rosterSchema,
+  );
 
 // Series lookup
 

@@ -22,6 +22,7 @@ const {
   getEvents,
   getEvent,
   getEventWithTeams,
+  getRoster,
   getTeam,
   getTotalGames,
   getSeriesId,
@@ -317,6 +318,16 @@ describe('response shapes', () => {
     );
     const event = await getEventWithTeams(1);
     expect(event.teams[0].name).toBe('Café');
+  });
+});
+
+describe('getRoster', () => {
+  it('asks for one event, which dennys 1.5.0 requires', async () => {
+    const players = [{ id: 1, name: 'Ann#NA1', discordId: null, accounts: [] }];
+    fetchWithRetry.mockResolvedValue(ok({ ...aTeam({ id: 3 }), players }));
+    const roster = await getRoster(3, 7);
+    expect(urlOf()).toBe(`${API_URL}/team/3/players?eventId=7`);
+    expect(roster.players).toEqual([{ id: 1, name: 'Ann#NA1' }]);
   });
 });
 
