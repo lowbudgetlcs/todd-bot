@@ -54,8 +54,7 @@ throws with the list of missing ones.
 
 **Fix:** add them to `/lblcs/docker/todd-bot/.env` on the server (or your local
 `.env`) and restart. Every variable in `.env.example` marked required must be
-present, even `RIOT_API_TOKEN`, which nothing on the current code path actually
-calls.
+present.
 
 ## Every Dennys call 404s
 

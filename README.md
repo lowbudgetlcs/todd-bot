@@ -59,7 +59,6 @@ it starts, so point a dev instance at a test server, not the live LBLCS one.
 | Discord | `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `GUILD_ID` | The bot itself |
 | [Dennys](https://github.com/lowbudgetlcs/dennys) (LBLCS backend) | `API_URL`, `DENNYS_TOKEN` | Event groups, divisions, teams, series, and game/tournament-code creation |
 | LBLCS draft backend | `LOWBUDGETLCS_BACKEND_URL`, `LOWBUDGETLCS_DRAFT_URL` | Fearless draft lobbies and their share links |
-| Riot | `RIOT_API_TOKEN` | Client is constructed at boot; see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) |
 
 ## License
 

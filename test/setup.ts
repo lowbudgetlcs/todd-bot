@@ -9,7 +9,6 @@ const defaults: Record<string, string> = {
   DISCORD_TOKEN: 'test-discord-token',
   DISCORD_CLIENT_ID: 'test-client-id',
   GUILD_ID: 'test-guild-id',
-  RIOT_API_TOKEN: 'test-riot-token',
   LOWBUDGETLCS_BACKEND_URL: 'https://backend.test',
   LOWBUDGETLCS_DRAFT_URL: 'https://draft.test',
   API_URL: 'https://dennys.test',
