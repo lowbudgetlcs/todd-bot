@@ -56,7 +56,6 @@ starts without its backend token fails much more confusingly later.
 | `DENNYS_TOKEN` | Bearer token sent on every Dennys request | Ask an LBLCS dev |
 | `LOWBUDGETLCS_BACKEND_URL` | Base URL of the draft backend. Todd `POST`s `/createFearlessDraft` here | Ask an LBLCS dev |
 | `LOWBUDGETLCS_DRAFT_URL` | Public base URL of the draft site. Only used to build the links shown to users | Ask an LBLCS dev |
-| `RIOT_API_TOKEN` | Riot API key | [developer.riotgames.com](https://developer.riotgames.com) |
 
 **`API_URL` carries the whole prefix, because Todd adds none.** `apiGet` builds
 every request as `` `${API_URL}${path}` `` ([src/dennys.ts](../src/dennys.ts))
@@ -64,12 +63,6 @@ with `path` being a bare `/eventGroup`, `/event/{id}`, `/series/{id}/game` and s
 on — the paths in [the Dennys contract](ARCHITECTURE.md#the-dennys-contract) are
 written relative to `API_URL` for exactly this reason. Whatever the API is served
 under has to be in the variable. A bare host gives you a 404 on every call.
-
-`RIOT_API_TOKEN` is required by `config.ts`, which constructs a
-`RiotAPI` client (`config.rAPI`) at boot. Nothing calls that client on the
-current code path — tournament codes come from Dennys, not from Riot directly —
-but the variable must still be set or the bot refuses to start. A dummy value is
-fine for local development.
 
 ### Optional
 
@@ -221,7 +214,7 @@ gateway connection or a live backend:
 | `state.test.ts` | Atomic write, reload survival, and corrupt-file fallback to defaults |
 | `interactionSafety.test.ts` | 10062 vs 40060 (dead token vs. our own double ack), defer/error channel selection, `runGuarded` |
 | `ackBeforeSlowWork.test.ts` | The 3-second rule: every button handler acks *before* its first dennys call |
-| `dennys.test.ts` | The backend contract: URL/auth on every call, **every write passes `retries: 0`**, the `completed=false` series filter, the client-side re-check that a series matches on *both* teams and the stage, game numbering following games rather than codes, `DennysSchemaError` on a changed shape vs. tolerance for unread and added fields, mojibake repair reaching real call sites, `HttpError` carrying status + body |
+| `dennys.test.ts` | The backend contract: URL/auth on every call, **every write passes `retries: 0`**, the open-status series filter, the client-side re-check that a series matches on *both* teams and the stage, game numbering following games rather than codes, `DennysSchemaError` on a changed shape vs. tolerance for unread and added fields, mojibake repair reaching real call sites, `HttpError` carrying status + body |
 | `tournament.test.ts` | The main flow: `handleBothTeamSubmission` and `handleTeamSelect` ack before their first dennys call, the game number tracks games played rather than codes issued, the series resolves once by id for both the number and the Bo, and an oversized stage is refused **before** the code is issued rather than stranding a real series behind an unusable button |
 
 Tests are written against the contracts in

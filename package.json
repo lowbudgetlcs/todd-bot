@@ -19,7 +19,6 @@
   "author": "ruuffian",
   "license": "MIT",
   "dependencies": {
-    "@fightmegg/riot-api": "^0.0.20",
     "@swc/core": "^1.4.2",
     "croner": "^8.1.1",
     "discord.js": "^14.17.3",
